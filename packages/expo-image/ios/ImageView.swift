@@ -54,6 +54,11 @@ public final class ImageView: ExpoView {
 
   var imageTintColor: UIColor?
 
+  // OGO - stroke functionality
+  var imageStrokeColor: UIColor = .black
+  var imageStrokeWidth: CGFloat = .zero
+  // OGO - stroke functionality
+
   var cachePolicy: ImageCachePolicy = .disk
 
   var allowDownscaling: Bool = true
@@ -152,13 +157,14 @@ public final class ImageView: ExpoView {
     // Cancel currently running load requests.
     cancelPendingOperation()
 
-    if blurRadius > 0 {
-      context[.imageTransformer] = createTransformPipeline()
-    }
+    //if blurRadius > 0 { // OGO
+    context[.imageTransformer] = createTransformPipeline()
+    //}
 
     // It seems that `UIImageView` can't tint some vector graphics. If the `tintColor` prop is specified,
     // we tell the SVG coder to decode to a bitmap instead. This will become useless when we switch to SVGNative coder.
-    let shouldEarlyResize = imageTintColor != nil || enforceEarlyResizing || source.isPhotoLibraryAsset
+    // OGO - also early resize before applying stroke to keep width consistent in screen points in context
+    let shouldEarlyResize = imageTintColor != nil || imageStrokeWidth > 0 || enforceEarlyResizing
     if shouldEarlyResize {
       context[.imagePreserveAspectRatio] = true
       context[.imageThumbnailPixelSize] = CGSize(
@@ -359,10 +365,19 @@ public final class ImageView: ExpoView {
   // MARK: - Processing
 
   private func createTransformPipeline() -> SDImagePipelineTransformer? {
-    let transformers: [SDImageTransformer] = [
-      SDImageBlurTransformer(radius: blurRadius)
-    ]
-    return SDImagePipelineTransformer(transformers: transformers)
+    var transformers: [SDImageTransformer] = []
+    if (imageStrokeWidth > 0) {
+      self.enforceEarlyResizing = true
+      let strokeFilter = OGOStrokeFilter()
+      strokeFilter.inputColor = CIColor(color:imageStrokeColor)
+      strokeFilter.inputThickness = imageStrokeWidth
+      transformers.append(SDImageFilterTransformer(filter: strokeFilter))
+    }
+    if (blurRadius > 0) {
+      transformers.append(SDImageBlurTransformer(radius: blurRadius))
+    }
+
+    return transformers.isEmpty ? nil : SDImagePipelineTransformer(transformers: transformers)
   }
 
   private func processImage(_ image: UIImage?, idealSize: CGSize, scale: Double) -> UIImage? {

@@ -96,6 +96,11 @@ class ExpoImage extends React.PureComponent<ImageNativeProps> {
     // @ts-ignore
     const borderBottomColor = processColor(resolvedStyle.borderBottomColor);
 
+    // OGO - stroke functionality
+    const strokeColor = processColor(props.strokeColor);
+    const strokeWidth = props.strokeWidth;
+    // OGO - stroke functionality
+
     return (
       <NativeExpoImage
         {...props}
@@ -115,6 +120,10 @@ class ExpoImage extends React.PureComponent<ImageNativeProps> {
         borderStartColor={borderStartColor}
         borderEndColor={borderEndColor}
         backgroundColor={backgroundColor}
+        // OGO - stroke functionality
+        strokeColor={strokeColor}
+        strokeWidth={strokeWidth}
+        // OGO - stroke functionality
         ref={props.nativeViewRef}
       />
     );

@@ -3,6 +3,7 @@ package expo.modules.image
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -125,6 +126,23 @@ class ExpoImageViewWrapper(context: Context, appContext: AppContext) : ExpoView(
         activeView.setTintColor(value)
       }
     }
+
+  // OGO - stroke functionality
+  internal var strokeColor: Int = 0
+    set(value) {
+      if (field != value) {
+        shouldRerender = true
+      }
+      field = value
+    }
+  internal var strokeWidth: Int? = null
+    set(value) {
+      if (field != value) {
+        shouldRerender = true
+      }
+      field = value
+    }
+  // OGO - stroke functionality
 
   internal var isFocusableProp: Boolean = false
     set(value) {
@@ -434,6 +452,9 @@ class ExpoImageViewWrapper(context: Context, appContext: AppContext) : ExpoView(
       }
       .customize(blurRadius) {
         transform(BlurTransformation(min(it, 25), 4))
+      }
+      .customize(strokeWidth) {
+        transform(OGOStrokeFilterTransformation(strokeColor, it))
       }
   }
 

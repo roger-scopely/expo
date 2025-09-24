@@ -170,6 +170,13 @@ export interface ImageProps extends Omit<ViewProps, 'style' | 'children'> {
    */
   tintColor?: string | null;
 
+  // OGO - stroke functionality
+  /** The color of a stroke (outline) that will be drawn around the opaque parts of an image. */
+  strokeColor?: number | string;
+  /** The width of a stroke (outline) that will be drawn around the opaque parts of an image. */
+  strokeWidth?: number;
+  // OGO - stroke functionality
+
   /**
    * Priorities for completing loads. If more than one load is queued at a time,
    * the load with the higher priority will be started first.
