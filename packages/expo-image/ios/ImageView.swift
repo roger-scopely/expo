@@ -164,7 +164,7 @@ public final class ImageView: ExpoView {
     // It seems that `UIImageView` can't tint some vector graphics. If the `tintColor` prop is specified,
     // we tell the SVG coder to decode to a bitmap instead. This will become useless when we switch to SVGNative coder.
     // OGO - also early resize before applying stroke to keep width consistent in screen points in context
-    let shouldEarlyResize = imageTintColor != nil || imageStrokeWidth > 0 || enforceEarlyResizing
+    let shouldEarlyResize = imageTintColor != nil || enforceEarlyResizing || source.isPhotoLibraryAsset || imageStrokeWidth > 0
     if shouldEarlyResize {
       context[.imagePreserveAspectRatio] = true
       context[.imageThumbnailPixelSize] = CGSize(
