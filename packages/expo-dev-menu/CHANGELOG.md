@@ -10,6 +10,21 @@
 
 ### 💡 Others
 
+## 7.0.15 — 2025-10-21
+
+_This version does not introduce any user-facing changes._
+
+## 7.0.14 — 2025-10-09
+
+_This version does not introduce any user-facing changes._
+
+## 7.0.13 — 2025-10-01
+
+### 🐛 Bug fixes
+
+- [iOS] Adjust tvOS colors. ([#40006](https://github.com/expo/expo/pull/40006) by [@douglowder](https://github.com/douglowder))
+- [Android] Render registered custom Dev Menu items and allow invoking callbacks ([#39995](https://github.com/expo/expo/pull/39995) by [@Jc-Cloete](https://github.com/Jc-Cloete))
+
 ## 7.0.12 — 2025-09-22
 
 _This version does not introduce any user-facing changes._

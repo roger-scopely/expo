@@ -5,6 +5,7 @@ export * from './ColorPicker';
 export * from './ContentUnavailableView';
 export * from './ContextMenu';
 export * from './DatePicker';
+export * from './Divider';
 export * from './DisclosureGroup';
 export * from './Form';
 export * from './Gauge';
@@ -26,4 +27,5 @@ export * from './TextField';
 export * from './SecureField';
 export * from './Namespace';
 export * from './GlassEffectContainer';
+export * from './Shapes';
 //# sourceMappingURL=index.d.ts.map

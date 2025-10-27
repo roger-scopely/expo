@@ -248,6 +248,9 @@ export function withExtendedResolver(
     return _universalAliases;
   }
 
+  // used to resolve externals in `requestCustomExternals` from the project root
+  const projectRootOriginPath = path.join(config.projectRoot, 'package.json');
+
   const preferredMainFields: { [key: string]: string[] } = {
     // Defaults from Expo Webpack. Most packages using `react-native` don't support web
     // in the `react-native` field, so we should prefer the `browser` field.
@@ -532,10 +535,6 @@ export function withExtendedResolver(
         return null;
       }
 
-      const environment = context.customResolverOptions?.environment;
-
-      const strictResolve = getStrictResolver(context, platform);
-
       for (const external of externals) {
         if (external.match(context, moduleName, platform)) {
           if (external.replace === 'empty') {
@@ -545,13 +544,12 @@ export function withExtendedResolver(
             };
           } else if (external.replace === 'weak') {
             // TODO: Make this use require.resolveWeak again. Previously this was just resolving to the same path.
-            const realModule = strictResolve(moduleName);
+            const realModule = getStrictResolver(context, platform)(moduleName);
             const realPath = realModule.type === 'sourceFile' ? realModule.filePath : moduleName;
             const opaqueId = idFactory(realPath, {
               platform: platform!,
-              environment,
+              environment: context.customResolverOptions?.environment,
             });
-
             const contents =
               typeof opaqueId === 'number'
                 ? `module.exports=/*${moduleName}*/__r(${opaqueId})`
@@ -569,6 +567,20 @@ export function withExtendedResolver(
               filePath: virtualModuleId,
             };
           } else if (external.replace === 'node') {
+            // TODO(@kitten): Temporary workaround. Our externals logic here isn't generic and only works
+            // for development and not exports. We never intend to use it in exported production bundles,
+            // however, this is still a dangerous implementation. To protect us from externalizing modules
+            // that aren't available to the app, we force any resolution to happen via the project root
+            const projectRootContext: ResolutionContext = {
+              ...context,
+              nodeModulesPaths: [],
+              originModulePath: projectRootOriginPath,
+              disableHierarchicalLookup: false,
+            };
+            const externModule = getStrictResolver(projectRootContext, platform)(moduleName);
+            if (externModule.type !== 'sourceFile') {
+              return null;
+            }
             const contents = `module.exports=$$require_external('${moduleName}')`;
             const virtualModuleId = `\0node:${moduleName}`;
             debug('Virtualizing Node.js (custom):', moduleName, '->', virtualModuleId);
@@ -581,9 +593,7 @@ export function withExtendedResolver(
               filePath: virtualModuleId,
             };
           } else {
-            throw new CommandError(
-              `Invalid external alias type: "${external.replace}" for module "${moduleName}" (platform: ${platform}, originModulePath: ${context.originModulePath})`
-            );
+            external.replace satisfies never;
           }
         }
       }
@@ -655,6 +665,23 @@ export function withExtendedResolver(
         return result;
       }
 
+      const normalizedPath = normalizeSlashes(result.filePath);
+
+      if (normalizedPath.endsWith('expo-router/build/layouts/_web-modal.js')) {
+        if (env.EXPO_UNSTABLE_WEB_MODAL) {
+          try {
+            const webModal = doResolve('expo-router/build/layouts/ExperimentalModalStack.js');
+            if (webModal.type === 'sourceFile') {
+              debug('Using `_unstable-web-modal` implementation.');
+              return webModal;
+            }
+          } catch (error) {
+            // Fallback to react-navigation web modal implementation.
+          }
+        }
+        debug("Using React Navigation's web modal implementation.");
+      }
+
       if (platform === 'web') {
         if (result.filePath.includes('node_modules')) {
           // Disallow importing confusing native modules on web
@@ -675,9 +702,8 @@ export function withExtendedResolver(
 
           // Replace with static shims
 
-          const normalName = normalizeSlashes(result.filePath)
-            // Drop everything up until the `node_modules` folder.
-            .replace(/.*node_modules\//, '');
+          // Drop everything up until the `node_modules` folder.
+          const normalName = normalizedPath.replace(/.*node_modules\//, '');
 
           const shimFile = shouldCreateVirtualShim(normalName);
           if (shimFile) {
@@ -699,12 +725,9 @@ export function withExtendedResolver(
           context.customResolverOptions?.environment === 'node' ||
           context.customResolverOptions?.environment === 'react-server';
 
-        // react-native/Libraries/Core/InitializeCore
-        const normal = normalizeSlashes(result.filePath);
-
         // Shim out React Native native runtime globals in server mode for native.
         if (isServer) {
-          if (normal.endsWith('react-native/Libraries/Core/InitializeCore.js')) {
+          if (normalizedPath.endsWith('react-native/Libraries/Core/InitializeCore.js')) {
             debug('Shimming out InitializeCore for React Native in native SSR bundle');
             return {
               type: 'empty',

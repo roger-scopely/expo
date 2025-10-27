@@ -10,6 +10,28 @@
 
 ### 💡 Others
 
+## 6.0.16 — 2025-10-21
+
+_This version does not introduce any user-facing changes._
+
+## 6.0.15 — 2025-10-10
+
+### 🐛 Bug fixes
+
+- [iOS] Fixes updates not being viewable on first launch. ([#40324](https://github.com/expo/expo/pull/40324) by [@alanjhughes](https://github.com/alanjhughes))
+
+## 6.0.14 — 2025-10-09
+
+### 💡 Others
+
+- [Android] Prevented the app from crashing during the initialization of the `ErrorViewModel`. ([#40148](https://github.com/expo/expo/pull/40148) by [@lukmccall](https://github.com/lukmccall))
+
+## 6.0.13 — 2025-10-01
+
+### 🐛 Bug fixes
+
+- [iOS] Adjust tvOS colors. ([#40006](https://github.com/expo/expo/pull/40006) by [@douglowder](https://github.com/douglowder))
+
 ## 6.0.12 — 2025-09-22
 
 ### 🎉 New features

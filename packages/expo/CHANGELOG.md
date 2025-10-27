@@ -6,11 +6,62 @@
 
 ### 🎉 New features
 
-- Remove `ExpoAppDelegate` inheritance requirement in ExpoReactNativeFactory ([#39844](https://github.com/expo/expo/pull/39844) by [@gabrieldonadel](https://github.com/gabrieldonadel))
+- [iOS] Add `applicationDidReceiveMemoryWarning` subscribing to ExpoAppDelegateSubscriberManager ([#40504](https://github.com/expo/expo/pull/40504) by [@szydlovsky](https://github.com/szydlovsky))
+- [iOS] Swift's `Encodable` types can now be converted to JavaScript values. ([#40621](https://github.com/expo/expo/pull/40621) by [@tsapeta](https://github.com/tsapeta))
 
 ### 🐛 Bug fixes
 
+- [core] [iOS] Addresses a potential crash where `[NSString UTF8String]` could return `nil` for certain string inputs (non-English), leading to an attempt to dereference a null pointer during `jsi::String` creation. ([#40639](https://github.com/expo/expo/pull/40639) by [@mohammadamin16](https://github.com/mohammadamin16))
+
 ### 💡 Others
+
+- [iOS] Removed some runtime type checks for dynamic types. ([#40611](https://github.com/expo/expo/pull/40611) by [@tsapeta](https://github.com/tsapeta))
+
+## 54.0.20 — 2025-10-23
+
+_This version does not introduce any user-facing changes._
+
+## 54.0.19 — 2025-10-22
+
+### 🐛 Bug fixes
+
+- [Android] Fix edge-to-edge when `enableMinifyInReleaseBuilds` is `true` by ([#40515](https://github.com/expo/expo/pull/40515) by [@nishan](https://github.com/intergalacticspacehighway))
+
+## 54.0.18 — 2025-10-21
+
+_This version does not introduce any user-facing changes._
+
+## 54.0.17 — 2025-10-21
+
+_This version does not introduce any user-facing changes._
+
+## 54.0.16 — 2025-10-21
+
+_This version does not introduce any user-facing changes._
+
+## 54.0.15 — 2025-10-20
+
+_This version does not introduce any user-facing changes._
+
+## 54.0.14 — 2025-10-20
+
+### 💡 Others
+
+- Bump to `@expo/metro@54.1.0` and `metro@0.83.2` ([#39826](https://github.com/expo/expo/pull/39826) by [@kitten](https://github.com/kitten))
+
+## 54.0.13 — 2025-10-09
+
+_This version does not introduce any user-facing changes._
+
+## 54.0.12 — 2025-10-01
+
+_This version does not introduce any user-facing changes._
+
+## 54.0.11 — 2025-10-01
+
+### 🎉 New features
+
+- Remove `ExpoAppDelegate` inheritance requirement in ExpoReactNativeFactory ([#39844](https://github.com/expo/expo/pull/39844) by [@gabrieldonadel](https://github.com/gabrieldonadel))
 
 ## 54.0.10 — 2025-09-22
 
