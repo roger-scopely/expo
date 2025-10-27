@@ -273,9 +273,6 @@ class ExpoImageModule : Module() {
       Prop("strokeWidth") { view: ExpoImageViewWrapper, width: Int? ->
         view.strokeWidth = width?.takeIf { it > 0 }
       }
-      Prop("strokeWidthPercent") { view: ExpoImageViewWrapper, percent: Double? ->
-        view.strokeWidth = if (percent != null && percent > 0) 1 else null
-      }
       // OGO - stroke functionality
 
       Prop("placeholder") { view: ExpoImageViewWrapper, placeholder: List<SourceMap>? ->
